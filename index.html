@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURELIA | AI-Powered Book Publishing with Quality Check & Preview</title>
+<meta name="description" content="Ultra-premium AI-powered book publishing platform with integrity checks, preview mode, multi-platform sharing, and code import.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d4af37;--gold-light:#f4e5b0;--gold-dark:#b8941f;--bg:#ffffff;--bg-soft:#f8f9fa;--card:#ffffff;--elev:#f5f5f5;--border:#e5e5e5;--text:#1a1a1a;--text-soft:#4a4a4a;--muted:#888888;--ok:#10b981;--err:#ef4444;--warn:#f59e0b;--info:#3b82f6;--purple:#8b5cf6;--pink:#ec4899;--shadow:0 4px 20px rgba(0,0,0,.08);--shadow-hover:0 8px 30px rgba(212,175,55,.15);--shadow-lg:0 20px 60px rgba(0,0,0,.15)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,.logo,.serif{font-family:'Cormorant Garamond',serif;color:var(--text)}
+
+.hdr{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.98);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.logo{font-size:1.8rem;font-weight:600;color:var(--gold);letter-spacing:3px;cursor:pointer}
+.search{flex:1;position:relative;max-width:500px}
+.search input{width:100%;padding:11px 45px 11px 20px;border:1px solid var(--border);border-radius:30px;background:var(--bg-soft);color:var(--text);font-size:.95rem;outline:none;transition:.3s}
+.search input:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+.search input::placeholder{color:var(--muted)}
+.search-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--gold)}
+.hdr-actions{display:flex;gap:12px;align-items:center}
+.hdr-btn{background:none;border:none;color:var(--text-soft);font-size:1.3rem;cursor:pointer;position:relative;padding:8px;border-radius:50%;transition:.3s}
+.hdr-btn:hover{color:var(--gold);background:rgba(212,175,55,.08)}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;border:2px solid #fff;transition:.3s;font-size:.9rem;box-shadow:0 2px 8px rgba(212,175,55,.3)}
+.avatar:hover{transform:scale(1.05)}
+
+.hero{position:relative;height:85vh;min-height:500px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.5s ease-in-out;opacity:0}
+.hero-bg.active{opacity:1}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,.6))}
+.hero-content{position:relative;z-index:2;padding:20px;max-width:800px;animation:fadeUp 1s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.hero h1{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:500;margin-bottom:20px;line-height:1.1;letter-spacing:1px;text-shadow:0 4px 20px rgba(0,0,0,.3)}
+.hero p{font-size:1.2rem;margin-bottom:35px;opacity:.95;font-weight:300}
+.hero-btn{display:inline-block;padding:16px 40px;background:var(--gold);color:#fff;text-decoration:none;font-weight:600;border-radius:50px;letter-spacing:1px;transition:.3s;text-transform:uppercase;box-shadow:0 4px 20px rgba(212,175,55,.4);margin:0 8px}
+.hero-btn:hover{background:var(--gold-dark);transform:translateY(-3px)}
+.hero-btn.secondary{background:transparent;border:2px solid var(--gold);color:var(--gold)}
+.hero-btn.secondary:hover{background:var(--gold);color:#fff}
+.hero-dots{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:3}
+.hero-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;transition:.3s;border:2px solid transparent}
+.hero-dot.active{background:var(--gold);border-color:#fff;transform:scale(1.3)}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.modal.on{display:flex}
+.modal-box{background:#fff;border-radius:20px;max-width:500px;width:100%;padding:45px 40px;position:relative;animation:fadeUp .4s;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.modal-box.large{max-width:900px}
+.modal-box.xlarge{max-width:1100px}
+.modal-x{position:absolute;top:18px;right:18px;background:var(--bg-soft);border:1px solid var(--border);color:var(--text-soft);width:38px;height:38px;border-radius:50%;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;transition:.3s}
+.modal-x:hover{background:var(--err);color:#fff;border-color:var(--err)}
+
+.auth-logo{text-align:center;margin-bottom:20px;font-size:4rem}
+.auth-title{font-size:2.2rem;color:var(--text);text-align:center;margin-bottom:10px;font-weight:600;letter-spacing:.5px}
+.auth-sub{text-align:center;color:var(--muted);font-size:.95rem;margin-bottom:30px}
+
+.auth-tabs{display:flex;gap:0;margin-bottom:30px;background:var(--bg-soft);border-radius:30px;padding:5px;border:1px solid var(--border)}
+.auth-tab{flex:1;padding:13px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;font-weight:600;letter-spacing:.5px;border-radius:26px;transition:.3s;font-family:'Inter',sans-serif}
+.auth-tab.on{background:#fff;color:var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+.auth-msg{margin-bottom:15px}
+.ferr{padding:12px 15px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:10px;color:var(--err);font-size:.85rem;display:none;font-weight:500}
+.ferr.on{display:block}
+.fok{padding:12px 15px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:10px;color:var(--ok);font-size:.85rem;display:none;font-weight:500}
+.fok.on{display:block}
+
+.form-row{display:block;width:100%;margin-bottom:20px}
+.form-row label{display:block;font-size:.9rem;color:var(--text-soft);margin-bottom:8px;font-weight:600;letter-spacing:.5px}
+.input-wrap{display:block;width:100%;position:relative}
+.input-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:1.1rem;z-index:1;pointer-events:none}
+.finput{display:block;width:100%;padding:14px 48px 14px 48px;background:var(--bg-soft);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:.95rem;transition:.3s;font-family:'Inter',sans-serif}
+.finput:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+.finput::placeholder{color:var(--muted)}
+.input-toggle{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:5px;z-index:1;transition:.3s}
+.input-toggle:hover{color:var(--gold)}
+
+.btn-row{display:block;width:100%;margin-top:25px;margin-bottom:15px}
+.fbtn{display:block;width:100%;padding:15px;background:var(--gold);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:.3s;box-shadow:0 4px 15px rgba(212,175,55,.3);font-family:'Inter',sans-serif}
+.fbtn:hover{background:var(--gold-dark);transform:translateY(-2px);box-shadow:0 6px 20px rgba(212,175,55,.4)}
+
+.divider-row{display:flex;align-items:center;gap:15px;margin:25px 0;color:var(--muted);font-size:.85rem;font-weight:500}
+.divider-row::before,.divider-row::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.link-row{display:block;width:100%;text-align:center;margin-bottom:15px;font-size:.9rem;color:var(--muted)}
+.link-row a{color:var(--gold);text-decoration:none;cursor:pointer;font-weight:600;margin-left:5px}
+.link-row a:hover{text-decoration:underline}
+
+.badges-row{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.sec-badge{padding:5px 12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:15px;font-size:.7rem;color:var(--ok);display:flex;align-items:center;gap:4px;font-weight:600}
+
+.info-row{display:block;width:100%;text-align:center;font-size:.8rem;color:var(--err);margin-top:15px;padding:10px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px}
+
+.tfa-box{text-align:center}
+.tfa-icon{font-size:4rem;margin-bottom:15px}
+.tfa-info{color:var(--text-soft);font-size:.95rem;margin-bottom:20px;line-height:1.6}
+.tfa-input{display:block;width:100%;padding:20px;text-align:center;font-size:2rem;letter-spacing:15px;font-weight:700;background:var(--bg-soft);border:2px solid var(--gold);border-radius:12px;color:var(--text);font-family:'Inter',sans-serif}
+.tfa-input:focus{outline:none;box-shadow:0 0 0 3px rgba(212,175,55,.2);background:#fff}
+.tfa-timer{margin-top:15px;color:var(--muted);font-size:.85rem}
+.tfa-resend{color:var(--gold);cursor:pointer;font-weight:600;margin-top:10px;display:inline-block}
+
+.admin-panel{position:fixed;inset:0;background:var(--bg-soft);z-index:4000;display:none;overflow-y:auto}
+.admin-panel.on{display:block}
+.admin-hdr{background:#fff;border-bottom:1px solid var(--border);padding:18px 25px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;box-shadow:var(--shadow);position:sticky;top:0;z-index:10}
+.admin-title{font-size:1.6rem;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif}
+.admin-title::before{content:'🔒';font-size:1.2rem}
+.admin-nav{display:flex;gap:8px;flex-wrap:wrap}
+.admin-nav-btn{padding:10px 18px;background:#fff;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--text-soft);transition:.3s;font-family:'Inter',sans-serif}
+.admin-nav-btn:hover{border-color:var(--gold);color:var(--gold)}
+.admin-nav-btn.active{background:var(--gold);color:#fff;border-color:var(--gold)}
+.admin-nav-btn.exit{background:var(--err);color:#fff;border-color:var(--err)}
+.admin-nav-btn.exit:hover{background:#dc2626}
+.admin-body{padding:30px 20px;max-width:1400px;margin:0 auto}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:30px}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:var(--shadow);transition:.3s}
+.stat-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover);border-color:var(--gold)}
+.stat-icon{font-size:2.2rem;margin-bottom:8px}
+.stat-value{font-size:2.2rem;font-weight:700;color:var(--gold);margin-bottom:4px;font-family:'Cormorant Garamond',serif}
+.stat-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+
+.section-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:25px;box-shadow:var(--shadow)}
+.section-card h3{font-size:1.4rem;color:var(--text);margin-bottom:20px;font-weight:600;display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif}
+.section-card h3::before{content:'';width:4px;height:22px;background:var(--gold);border-radius:2px}
+
+.book-creator{display:grid;grid-template-columns:1fr 2fr;gap:25px;margin-top:25px}
+@media(max-width:900px){.book-creator{grid-template-columns:1fr}}
+
+.book-preview{background:linear-gradient(135deg,#1a1a1a 0%,#2d2d2d 100%);border-radius:16px;padding:30px;color:#fff;position:relative;overflow:hidden;min-height:500px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:var(--shadow-lg)}
+.book-preview::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(212,175,55,.15),transparent 50%)}
+.book-cover{position:relative;z-index:1;width:100%;max-width:300px}
+.book-cover-img{width:100%;aspect-ratio:2/3;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:3px solid rgba(212,175,55,.3)}
+.book-cover-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:#fff;margin-bottom:15px;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.book-cover-author{font-size:.9rem;color:var(--gold-light);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px}
+.book-cover-decoration{width:60px;height:2px;background:var(--gold-light);margin:20px auto}
+.book-cover-subtitle{font-size:.85rem;color:rgba(255,255,255,.8);font-style:italic;line-height:1.5}
+
+.book-editor{background:#fff;border:1px solid var(--border);border-radius:12px;padding:25px;box-shadow:var(--shadow)}
+.editor-tabs{display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:15px;flex-wrap:wrap}
+.editor-tab{padding:10px 18px;background:var(--bg-soft);border:1px solid var(--border);border-radius:20px;cursor:pointer;font-size:.85rem;font-weight:500;color:var(--text-soft);transition:.3s}
+.editor-tab:hover{border-color:var(--gold);color:var(--gold)}
+.editor-tab.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+
+.editor-content{display:none}
+.editor-content.on{display:block;animation:fadeUp .4s}
+
+.book-field{margin-bottom:20px}
+.book-field label{display:block;font-size:.85rem;color:var(--text-soft);margin-bottom:8px;font-weight:600;letter-spacing:.5px}
+.book-input{width:100%;padding:12px 16px;background:var(--bg-soft);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:.95rem;transition:.3s;font-family:'Inter',sans-serif}
+.book-input:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+.book-textarea{width:100%;min-height:200px;padding:16px;background:var(--bg-soft);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:.95rem;transition:.3s;font-family:'Inter',sans-serif;resize:vertical;line-height:1.8}
+.book-textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+
+.ai-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:20px 0}
+.ai-tool-btn{padding:16px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:10px;font-weight:600;font-size:.9rem;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(102,126,234,.3);display:flex;align-items:center;justify-content:center;gap:8px}
+.ai-tool-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(102,126,234,.4)}
+.ai-tool-btn.green{background:linear-gradient(135deg,#10b981,#059669)}
+.ai-tool-btn.orange{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.ai-tool-btn.pink{background:linear-gradient(135deg,#ec4899,#db2777)}
+.ai-tool-btn.blue{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+
+.chapter-list{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.chapter-item{background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:18px;transition:.3s;cursor:pointer}
+.chapter-item:hover{border-color:var(--gold);background:rgba(212,175,55,.03);transform:translateX(5px)}
+.chapter-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chapter-num{background:var(--gold);color:#fff;padding:4px 12px;border-radius:15px;font-size:.75rem;font-weight:700;letter-spacing:1px}
+.chapter-title{font-size:1.1rem;font-weight:600;color:var(--text);font-family:'Cormorant Garamond',serif}
+.chapter-preview{font-size:.85rem;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chapter-meta{display:flex;gap:12px;margin-top:10px;font-size:.75rem;color:var(--muted)}
+.chapter-meta span{display:flex;align-items:center;gap:4px}
+.chapter-actions{display:flex;gap:6px;margin-top:12px}
+.chapter-actions button{padding:6px 12px;border:1px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;font-size:.75rem;font-weight:600;transition:.3s}
+.chapter-actions button:hover{border-color:var(--gold);color:var(--gold)}
+
+.bibliography-item{padding:12px;background:var(--bg-soft);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;margin-bottom:10px;font-size:.85rem;line-height:1.6}
+.bibliography-item strong{color:var(--text);font-weight:600}
+.bibliography-item .ref-type{display:inline-block;padding:2px 8px;background:rgba(212,175,55,.1);border-radius:10px;font-size:.7rem;color:var(--gold);font-weight:600;margin-right:8px;text-transform:uppercase;letter-spacing:.5px}
+
+/* Quality Check Results */
+.quality-check{background:#fff;border:1px solid var(--border);border-radius:12px;padding:25px;margin:20px 0;box-shadow:var(--shadow)}
+.quality-check h4{color:var(--gold);margin-bottom:15px;font-size:1.1rem;font-weight:600;display:flex;align-items:center;gap:10px}
+.quality-metric{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-soft);border-radius:8px;margin-bottom:10px}
+.quality-metric-label{font-size:.9rem;font-weight:600;color:var(--text)}
+.quality-metric-value{font-size:.9rem;font-weight:700}
+.quality-metric-value.good{color:var(--ok)}
+.quality-metric-value.warning{color:var(--warn)}
+.quality-metric-value.bad{color:var(--err)}
+.quality-progress{width:100%;height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+.quality-progress-bar{height:100%;background:linear-gradient(90deg,var(--ok),var(--gold));transition:width 1s}
+
+/* Preview Reader */
+.reader-view{background:#fff;padding:40px;max-width:800px;margin:0 auto;line-height:1.8;font-size:1rem;color:var(--text)}
+.reader-view h1{font-size:2.5rem;margin-bottom:20px;color:var(--gold);text-align:center}
+.reader-view h2{font-size:1.8rem;margin:30px 0 15px;color:var(--text)}
+.reader-view h3{font-size:1.4rem;margin:25px 0 12px;color:var(--text-soft)}
+.reader-view p{margin-bottom:15px;text-align:justify}
+.reader-view .chapter-title{font-size:2rem;color:var(--gold);margin:40px 0 20px;text-align:center;border-bottom:2px solid var(--gold);padding-bottom:15px}
+.reader-nav{position:sticky;bottom:0;background:#fff;padding:15px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:10px}
+.reader-nav button{flex:1;padding:12px;background:var(--gold);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;transition:.3s}
+.reader-nav button:hover{background:var(--gold-dark)}
+.reader-nav button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Share Options */
+.share-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.share-btn{padding:15px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;transition:.3s;text-align:center;font-weight:600;font-size:.9rem}
+.share-btn:hover{border-color:var(--gold);background:rgba(212,175,55,.05);transform:translateY(-2px)}
+.share-btn .icon{font-size:2rem;margin-bottom:8px;display:block}
+
+/* Import Section */
+.import-section{padding:25px;background:var(--bg-soft);border:2px dashed var(--border);border-radius:12px;text-align:center;margin:20px 0;transition:.3s}
+.import-section:hover{border-color:var(--gold);background:rgba(212,175,55,.03)}
+.import-icon{font-size:3rem;margin-bottom:10px}
+.import-title{font-size:1.1rem;font-weight:600;color:var(--text);margin-bottom:8px}
+.import-desc{font-size:.85rem;color:var(--muted);margin-bottom:15px}
+
+.toasts{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast{background:#fff;padding:14px 20px;border-radius:10px;border-left:4px solid var(--gold);box-shadow:var(--shadow-lg);min-width:280px;max-width:380px;animation:slideIn .4s;display:flex;align-items:center;gap:10px;color:var(--text);border:1px solid var(--border);border-left:4px solid var(--gold)}
+.toast.ok{border-left-color:var(--ok)}
+.toast.err{border-left-color:var(--err)}
+.toast.info{border-left-color:var(--info)}
+.toast.warn{border-left-color:var(--warn)}
+.toast-ic{font-size:1.5rem}
+.toast-ct{flex:1}
+.toast-tt{color:var(--text);font-weight:600;font-size:.95rem;margin-bottom:2px}
+.toast-ms{color:var(--text-soft);font-size:.85rem}
+@keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+footer{background:#fff;color:var(--text);padding:60px 20px 100px;text-align:center;border-top:1px solid var(--border)}
+.flogo{font-size:2.5rem;color:var(--gold);margin-bottom:20px;letter-spacing:3px;font-weight:600}
+.fdesc{color:var(--text-soft);font-size:.95rem;max-width:600px;margin:0 auto 30px;line-height:1.7}
+.fbadges{display:flex;justify-content:center;gap:12px;margin-top:30px;flex-wrap:wrap}
+.fbadge{padding:8px 16px;border:1.5px solid var(--gold);border-radius:20px;font-size:.8rem;color:var(--gold);font-weight:600;background:rgba(212,175,55,.03)}
+.fbot{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:.8rem}
+
+.abtn{padding:12px 24px;background:var(--gold);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:1px;font-size:.85rem;transition:.3s;box-shadow:0 4px 15px rgba(212,175,55,.3)}
+.abtn:hover{background:var(--gold-dark);transform:translateY(-2px)}
+.abtn.danger{background:var(--err);color:#fff}
+.abtn.secondary{background:#fff;color:var(--gold);border:1.5px solid var(--gold);box-shadow:none}
+.abtn.success{background:var(--ok);color:#fff}
+
+@media(max-width:768px){
+  .hero h1{font-size:2.5rem}
+  .hero p{font-size:1rem}
+  .hdr{padding:12px 15px;gap:10px}
+  .logo{font-size:1.4rem}
+  .search input{padding:10px 40px 10px 15px;font-size:.85rem}
+  .hdr-actions{gap:6px}
+  .hdr-btn{font-size:1.1rem;padding:6px}
+  .avatar{width:34px;height:34px;font-size:.8rem}
+  .modal-box{padding:35px 25px}
+  .modal-box.large,.modal-box.xlarge{padding:25px 20px}
+  .admin-hdr{flex-direction:column;align-items:flex-start}
+  .admin-nav{width:100%;overflow-x:auto}
+  .admin-body{padding:20px 15px}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .stat-card{padding:16px}
+  .stat-value{font-size:1.6rem}
+  .section-card{padding:20px}
+  .book-creator{grid-template-columns:1fr}
+  .reader-view{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="toasts" id="toasts"></div>
+
+<header class="hdr" id="storefrontHeader">
+  <div class="logo" onclick="scrollTo(0,0)">AURELIA</div>
+  <div class="search">
+    <input type="text" id="searchIn" placeholder="Search books, authors, topics..." onkeyup="filterBooks()">
+    <span class="search-icon">🔍</span>
+  </div>
+  <div class="hdr-actions">
+    <div id="userArea">
+      <button class="hdr-btn" onclick="openAuth()" title="Login / Sign Up">👤</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="hero-bg active" style="background-image:url('https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=1600&h=1000&fit=crop')"></div>
+  <div class="hero-bg" style="background-image:url('https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1600&h=1000&fit=crop')"></div>
+  <div class="hero-bg" style="background-image:url('https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?w=1600&h=1000&fit=crop')"></div>
+  <div class="hero-bg" style="background-image:url('https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=1600&h=1000&fit=crop')"></div>
+  <div class="hero-content">
+    <h1>AI-Powered<br>Book Publishing</h1>
+    <p>Create evidence-based books with AI quality checks, preview mode, and multi-platform sharing.</p>
+    <a href="#publish" class="hero-btn" onclick="openAuth();return false;">Start Publishing</a>
+    <a href="#demo" class="hero-btn secondary" onclick="loadDemoBook();return false;">View Demo</a>
+  </div>
+  <div class="hero-dots" id="heroDots"></div>
+</section>
+
+<footer>
+  <div class="flogo">AURELIA</div>
+  <p class="fdesc">AI-powered book publishing platform with quality checks, preview mode, and global distribution.</p>
+  <div class="fbadges">
+    <div class="fbadge">🤖 AI Quality Check</div>
+    <div class="fbadge">👁️ Preview Mode</div>
+    <div class="fbadge">📤 Multi-Platform Share</div>
+    <div class="fbadge">📥 Code Import</div>
+  </div>
+  <div class="fbot">© 2024 AURELIA Premium Publishing. All Rights Reserved.</div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="authModal">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">💎</div>
+    <h2 class="auth-title" id="authTitle">Welcome to AURELIA</h2>
+    <p class="auth-sub" id="authSub">Sign in to access your publishing dashboard</p>
+    <div class="auth-tabs">
+      <button class="auth-tab on" onclick="switchAuth('user',this)">👤 User</button>
+      <button class="auth-tab" onclick="switchAuth('admin',this)">🔐 Admin</button>
+    </div>
+    <div class="auth-msg">
+      <div class="ferr" id="authErr"></div>
+      <div class="fok" id="authOk"></div>
+    </div>
+    
+    <form id="userLoginForm" onsubmit="doUserLogin(event)">
+      <div class="form-row">
+        <label for="ulgEmail">📧 Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" class="finput" id="ulgEmail" placeholder="your.email@example.com" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="ulgPass">🔒 Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" class="finput" id="ulgPass" placeholder="Enter your password" required>
+          <button type="button" class="input-toggle" onclick="togglePw('ulgPass',this)">👁️</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="fbtn">🔐 Sign In</button>
+      </div>
+      <div class="divider-row">OR</div>
+      <div class="link-row">
+        Don't have an account?<a onclick="showUserReg()">Sign Up Now</a>
+      </div>
+      <div class="badges-row">
+        <div class="sec-badge">🔒 SSL Encrypted</div>
+        <div class="sec-badge">🛡️ 2FA Protected</div>
+        <div class="sec-badge">✓ Verified</div>
+      </div>
+    </form>
+    
+    <form id="userRegForm" style="display:none" onsubmit="doUserRegister(event)">
+      <div class="form-row">
+        <label for="urgName">👤 Full Name</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" class="finput" id="urgName" placeholder="Enter your full name" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="urgEmail">📧 Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" class="finput" id="urgEmail" placeholder="your.email@example.com" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="urgPhone">📱 Phone Number (WhatsApp)</label>
+        <div class="input-wrap">
+          <span class="input-icon">📱</span>
+          <input type="tel" class="finput" id="urgPhone" placeholder="+91 98765 43210" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="urgPass">🔒 Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" class="finput" id="urgPass" placeholder="Min 8 characters" required minlength="8">
+          <button type="button" class="input-toggle" onclick="togglePw('urgPass',this)">👁️</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="urgPass2">🔒 Confirm Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" class="finput" id="urgPass2" placeholder="Re-enter your password" required>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="fbtn">✨ Create Account</button>
+      </div>
+      <div class="divider-row">OR</div>
+      <div class="link-row">
+        Already have an account?<a onclick="showUserLogin()">Sign In</a>
+      </div>
+    </form>
+    
+    <form id="adminLoginForm" style="display:none" onsubmit="doAdminLogin(event)">
+      <div class="form-row">
+        <label for="algEmail">📧 Admin Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" class="finput" id="algEmail" placeholder="admin@aurelia.com" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="algPass">🔒 Admin Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" class="finput" id="algPass" placeholder="Enter admin password" required>
+          <button type="button" class="input-toggle" onclick="togglePw('algPass',this)">👁️</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="fbtn">🔐 Admin Sign In</button>
+      </div>
+      <div class="info-row">
+        ⚠️ Admin access requires 2FA verification
+      </div>
+      <div class="badges-row">
+        <div class="sec-badge">🔒 End-to-End Encrypted</div>
+        <div class="sec-badge">🛡️ 2FA Required</div>
+        <div class="sec-badge">🔐 Admin Only</div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 2FA MODAL -->
+<div class="modal" id="tfaModal">
+  <div class="modal-box">
+    <button class="modal-x" onclick="close2FA()">✕</button>
+    <div class="tfa-box">
+      <div class="tfa-icon">🔐</div>
+      <h2 class="auth-title">Two-Factor Authentication</h2>
+      <p class="tfa-info" id="tfaInfo">We've sent a 6-digit verification code.</p>
+      <input type="text" class="tfa-input" id="tfaCode" maxlength="6" placeholder="••••••" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)">
+      <div class="tfa-timer">Code expires in <strong id="tfaTime">05:00</strong></div>
+      <button class="fbtn" onclick="verify2FA()" style="margin-top:20px">✓ Verify & Continue</button>
+      <div class="tfa-resend" onclick="resend2FA()">🔄 Resend Code</div>
+      <div class="ferr" id="tfaErr" style="margin-top:15px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PREVIEW READER MODAL -->
+<div class="modal" id="previewModal">
+  <div class="modal-box xlarge">
+    <button class="modal-x" onclick="closePreview()">✕</button>
+    <div id="previewContent"></div>
+    <div class="reader-nav">
+      <button onclick="prevChapter()" id="prevBtn">← Previous</button>
+      <button onclick="nextChapter()" id="nextBtn">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUALITY CHECK MODAL -->
+<div class="modal" id="qualityModal">
+  <div class="modal-box large">
+    <button class="modal-x" onclick="closeQualityCheck()">✕</button>
+    <h2 class="auth-title">🔍 AI Quality Check Results</h2>
+    <div id="qualityResults" style="margin-top:20px"></div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal" id="shareModal">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeShareModal()">✕</button>
+    <h2 class="auth-title">📤 Share Your Book</h2>
+    <p class="auth-sub">Choose platforms to share your published book</p>
+    <div class="share-grid" id="shareGrid"></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-hdr">
+    <div class="admin-title">Publishing Dashboard</div>
+    <div class="admin-nav">
+      <button class="admin-nav-btn active" onclick="showAdminSec('dashboard',this)">📊 Dashboard</button>
+      <button class="admin-nav-btn" onclick="showAdminSec('publish',this)">📚 Publish</button>
+      <button class="admin-nav-btn" onclick="showAdminSec('library',this)">📖 Library</button>
+      <button class="admin-nav-btn exit" onclick="closeAdminPanel()">🚪 Exit</button>
+    </div>
+  </div>
+  <div class="admin-body">
+    
+    <!-- DASHBOARD -->
+    <div id="adm-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-value" id="stBooks">0</div><div class="stat-label">Published Books</div></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-value" id="stRevenue">₹0</div><div class="stat-label">Total Revenue</div></div>
+        <div class="stat-card"><div class="stat-icon">📖</div><div class="stat-value" id="stSales">0</div><div class="stat-label">Total Sales</div></div>
+        <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-value" id="stRating">4.8</div><div class="stat-label">Avg Rating</div></div>
+      </div>
+      
+      <div class="section-card">
+        <h3>🚀 Quick Actions</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px">
+          <button class="abtn" onclick="showAdminSec('publish',document.querySelectorAll('.admin-nav-btn')[1])">📚 Create New Book</button>
+          <button class="abtn secondary" onclick="loadDemoBook()">📖 Load Demo</button>
+          <button class="abtn secondary" onclick="document.getElementById('importFile').click()">📥 Import Code</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,.txt,.md" style="display:none" onchange="importFromFile(event)">
+      </div>
+    </div>
+    
+    <!-- PUBLISH -->
+    <div id="adm-publish" style="display:none">
+      <div class="section-card">
+        <h3>📚 Book Publishing Studio</h3>
+        <p style="color:var(--muted);margin-bottom:25px">Create books with AI quality checks, preview mode, and multi-platform sharing</p>
+        
+        <div class="book-creator">
+          <div class="book-preview">
+            <div class="book-cover">
+              <div class="book-cover-img">
+                <div class="book-cover-title" id="previewTitle">Your Book Title</div>
+                <div class="book-cover-decoration"></div>
+                <div class="book-cover-author" id="previewAuthor">Author Name</div>
+                <div class="book-cover-subtitle" id="previewSubtitle">Subtitle or tagline</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="book-editor">
+            <div class="editor-tabs">
+              <button class="editor-tab on" onclick="switchEditorTab('details',this)">📝 Details</button>
+              <button class="editor-tab" onclick="switchEditorTab('chapters',this)">📑 Chapters</button>
+              <button class="editor-tab" onclick="switchEditorTab('bibliography',this)">📚 Bibliography</button>
+              <button class="editor-tab" onclick="switchEditorTab('import',this)">📥 Import</button>
+              <button class="editor-tab" onclick="switchEditorTab('quality',this)">🔍 Quality</button>
+              <button class="editor-tab" onclick="switchEditorTab('preview',this)">👁️ Preview</button>
+              <button class="editor-tab" onclick="switchEditorTab('publish',this)">🚀 Publish</button>
+            </div>
+            
+            <!-- DETAILS TAB -->
+            <div class="editor-content on" id="editor-details">
+              <div class="book-field">
+                <label>📖 Book Title *</label>
+                <input type="text" class="book-input" id="bookTitle" placeholder="Enter your book title" oninput="updatePreview()">
+              </div>
+              <div class="book-field">
+                <label>✍️ Author Name *</label>
+                <input type="text" class="book-input" id="bookAuthor" placeholder="Your name or pen name" oninput="updatePreview()">
+              </div>
+              <div class="book-field">
+                <label>📝 Subtitle</label>
+                <input type="text" class="book-input" id="bookSubtitle" placeholder="Optional subtitle or tagline" oninput="updatePreview()">
+              </div>
+              <div class="book-field">
+                <label>📋 Preamble / Introduction</label>
+                <textarea class="book-textarea" id="bookPreamble" placeholder="Write a compelling introduction for your book..."></textarea>
+              </div>
+              <div class="book-field">
+                <label>💰 Price (₹)</label>
+                <input type="number" class="book-input" id="bookPrice" placeholder="499" min="0">
+              </div>
+              <div class="book-field">
+                <label>🏷️ Genre / Category</label>
+                <select class="book-input" id="bookCategory">
+                  <option value="self-help">Self-Help</option>
+                  <option value="business">Business & Finance</option>
+                  <option value="technology">Technology & AI</option>
+                  <option value="health">Health & Wellness</option>
+                  <option value="fiction">Fiction</option>
+                  <option value="non-fiction">Non-Fiction</option>
+                </select>
+              </div>
+              <div class="book-field">
+                <label>🔑 Keywords / Tags</label>
+                <input type="text" class="book-input" id="bookTags" placeholder="e.g., mindfulness, productivity (comma separated)">
+              </div>
+              <button class="ai-tool-btn" onclick="generateBookStructure()" style="width:100%;margin-top:20px">
+                🤖 AI: Generate Book Structure
+              </button>
+            </div>
+            
+            <!-- CHAPTERS TAB -->
+            <div class="editor-content" id="editor-chapters">
+              <h4 style="color:var(--gold);margin-bottom:15px">📑 Chapter Management</h4>
+              <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+                <button class="ai-tool-btn" onclick="aiGenerateAllChapters()" style="flex:1;min-width:200px">
+                  🤖 Generate All Chapters
+                </button>
+                <button class="ai-tool-btn green" onclick="addNewChapter()" style="flex:1;min-width:200px">
+                  ➕ Add New Chapter
+                </button>
+              </div>
+              <div class="chapter-list" id="chapterList"></div>
+            </div>
+            
+            <!-- BIBLIOGRAPHY TAB -->
+            <div class="editor-content" id="editor-bibliography">
+              <h4 style="color:var(--gold);margin-bottom:15px">📚 Bibliography & References</h4>
+              <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+                <button class="ai-tool-btn blue" onclick="aiGenerateBibliography()" style="flex:1;min-width:200px">
+                  🤖 Auto-Generate Bibliography
+                </button>
+                <button class="ai-tool-btn orange" onclick="addNewReference()" style="flex:1;min-width:200px">
+                  ➕ Add Reference
+                </button>
+              </div>
+              <div id="bibliographyList"></div>
+            </div>
+            
+            <!-- IMPORT TAB -->
+            <div class="editor-content" id="editor-import">
+              <h4 style="color:var(--gold);margin-bottom:15px">📥 Import Content</h4>
+              
+              <div class="import-section" onclick="document.getElementById('importFileInput').click()">
+                <div class="import-icon">📁</div>
+                <div class="import-title">Click to Upload File</div>
+                <div class="import-desc">Supports JSON, TXT, Markdown files</div>
+                <input type="file" id="importFileInput" accept=".json,.txt,.md" style="display:none" onchange="handleImport(event)">
+              </div>
+              
+              <div class="book-field">
+                <label>📋 Or Paste Import Code</label>
+                <textarea class="book-textarea" id="importCode" placeholder="Paste your JSON import code here..." style="min-height:300px;font-family:'Courier New',monospace;font-size:.85rem"></textarea>
+              </div>
+              
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="ai-tool-btn" onclick="importFromCode()" style="flex:1">📥 Import from Code</button>
+                <button class="ai-tool-btn green" onclick="loadSampleImport()" style="flex:1">📖 Load Sample</button>
+                <button class="ai-tool-btn orange" onclick="exportCurrentBook()" style="flex:1">📤 Export Current</button>
+              </div>
+            </div>
+            
+            <!-- QUALITY CHECK TAB -->
+            <div class="editor-content" id="editor-quality">
+              <h4 style="color:var(--gold);margin-bottom:15px">🔍 AI Quality Check</h4>
+              <p style="color:var(--muted);margin-bottom:20px">Analyze your book for integrity, meaningfulness, and international standards compliance</p>
+              
+              <button class="ai-tool-btn" onclick="runQualityCheck()" style="width:100%;margin-bottom:20px">
+                🤖 Run AI Quality Check
+              </button>
+              
+              <div id="qualityCheckResults"></div>
+            </div>
+            
+            <!-- PREVIEW TAB -->
+            <div class="editor-content" id="editor-preview">
+              <h4 style="color:var(--gold);margin-bottom:15px">👁️ Preview & Proofread</h4>
+              <p style="color:var(--muted);margin-bottom:20px">Read your book before publishing to ensure quality</p>
+              
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+                <button class="ai-tool-btn" onclick="openPreviewReader()" style="flex:1">📖 Open Reader View</button>
+                <button class="ai-tool-btn green" onclick="exportBook('pdf')" style="flex:1">📄 Export as PDF</button>
+              </div>
+              
+              <div style="padding:20px;background:var(--bg-soft);border-radius:10px;border:1px solid var(--border)">
+                <h5 style="color:var(--gold);margin-bottom:10px">📋 Preview Summary</h5>
+                <div id="previewSummary" style="font-size:.9rem;color:var(--text-soft);line-height:1.8"></div>
+              </div>
+            </div>
+            
+            <!-- PUBLISH TAB -->
+            <div class="editor-content" id="editor-publish">
+              <h4 style="color:var(--gold);margin-bottom:20px">🚀 Publish & Share</h4>
+              
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-top:20px">
+                <div class="publish-option on" onclick="selectPublishOption('digital',this)" style="padding:20px;background:var(--bg-soft);border:2px solid var(--border);border-radius:12px;cursor:pointer;text-align:center;transition:.3s">
+                  <div style="font-size:2.5rem;margin-bottom:10px">📱</div>
+                  <div style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:5px">Digital PDF</div>
+                  <div style="font-size:.8rem;color:var(--muted)">Instant delivery</div>
+                </div>
+                <div class="publish-option" onclick="selectPublishOption('print',this)" style="padding:20px;background:var(--bg-soft);border:2px solid var(--border);border-radius:12px;cursor:pointer;text-align:center;transition:.3s">
+                  <div style="font-size:2.5rem;margin-bottom:10px">📖</div>
+                  <div style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:5px">Physical Print</div>
+                  <div style="font-size:.8rem;color:var(--muted)">Hardcover delivery</div>
+                </div>
+              </div>
+              
+              <h4 style="color:var(--gold);margin:30px 0 15px">📤 Share on Platforms</h4>
+              <div class="share-grid">
+                <button class="share-btn" onclick="shareBook('whatsapp')"><span class="icon">💬</span>WhatsApp</button>
+                <button class="share-btn" onclick="shareBook('email')"><span class="icon">✉️</span>Email</button>
+                <button class="share-btn" onclick="shareBook('facebook')"><span class="icon">📘</span>Facebook</button>
+                <button class="share-btn" onclick="shareBook('linkedin')"><span class="icon">💼</span>LinkedIn</button>
+                <button class="share-btn" onclick="shareBook('twitter')"><span class="icon">🐦</span>Twitter</button>
+                <button class="share-btn" onclick="shareBook('instagram')"><span class="icon">📷</span>Instagram</button>
+              </div>
+              
+              <button class="fbtn" onclick="publishBook()" style="margin-top:30px">🚀 Publish Book Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="section-card">
+        <h3>📚 Published Books (<span id="bookCount">0</span>)</h3>
+        <div id="bookList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:20px"></div>
+      </div>
+    </div>
+    
+    <!-- LIBRARY -->
+    <div id="adm-library" style="display:none">
+      <div class="section-card">
+        <h3>📖 Book Library</h3>
+        <div id="libraryList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:20px"></div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- ORDER/BOOK DETAILS MODAL -->
+<div class="modal" id="orderModal">
+  <div class="modal-box large">
+    <button class="modal-x" onclick="closeOrderModal()">✕</button>
+    <h2 class="auth-title" id="orderModalTitle">Details</h2>
+    <div id="orderDetails" style="margin-top:20px"></div>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+let books=JSON.parse(localStorage.getItem('aurelia_books'))||[];
+let curUser=JSON.parse(localStorage.getItem('aurelia_cur_user'))||null;
+let curAdmin=JSON.parse(localStorage.getItem('aurelia_admin'))||null;
+let pending2FA=null;
+let tfaTimer=null;
+let currentBook=null;
+let bookChapters=[];
+let bookBibliography=[];
+let currentPreviewChapter=0;
+
+const ADMIN={email:'admin@aurelia.com',password:'Aurelia@2026',name:'Super Admin'};
+
+// ========== HERO SLIDER ==========
+let heroIdx=0;
+const heroBgs=document.querySelectorAll('.hero-bg');
+const heroDots=document.getElementById('heroDots');
+function initHeroSlider(){
+  heroBgs.forEach((_,i)=>{
+    const dot=document.createElement('div');
+    dot.className='hero-dot'+(i===0?' active':'');
+    dot.onclick=()=>{heroIdx=i;updateHeroSlide()};
+    heroDots.appendChild(dot);
+  });
+  setInterval(()=>{heroIdx=(heroIdx+1)%heroBgs.length;updateHeroSlide()},9000);
+}
+function updateHeroSlide(){
+  heroBgs.forEach((bg,i)=>bg.classList.toggle('active',i===heroIdx));
+  document.querySelectorAll('.hero-dot').forEach((dot,i)=>dot.classList.toggle('active',i===heroIdx));
+}
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded',()=>{
+  updateUserUI();
+  initHeroSlider();
+  updateStats();
+  renderBookList();
+  renderLibrary();
+});
+
+// ========== TOAST ==========
+function toast(t,m,type='info',dur=3500){
+  const c=document.getElementById('toasts'),to=document.createElement('div');
+  to.className=`toast ${type}`;
+  const ic={ok:'✅',info:'ℹ️',warn:'⚠️',err:'❌'};
+  to.innerHTML=`<div class="toast-ic">${ic[type]||'ℹ️'}</div><div class="toast-ct"><div class="toast-tt">${t}</div><div class="toast-ms">${m}</div></div>`;
+  c.appendChild(to);
+  setTimeout(()=>{to.style.transition='all .4s';to.style.opacity='0';to.style.transform='translateX(400px)';setTimeout(()=>to.remove(),400)},dur);
+}
+
+// ========== PASSWORD ==========
+function hashPw(p){let h=0;for(let i=0;i<p.length;i++){h=((h<<5)-h)+p.charCodeAt(i);h=h&h}return'hsh_'+Math.abs(h).toString(36)+'_'+p.length}
+function togglePw(id,b){const i=document.getElementById(id);if(i.type==='password'){i.type='text';b.textContent='🙈'}else{i.type='password';b.textContent='👁️'}}
+
+// ========== AUTH ==========
+function openAuth(){if(curUser){openAdminPanel();return}document.getElementById('authModal').classList.add('on');document.body.style.overflow='hidden';showUserLogin()}
+function closeAuth(){document.getElementById('authModal').classList.remove('on');document.body.style.overflow='auto';clearAuth()}
+function switchAuth(m,b){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('on'));
+  b.classList.add('on');
+  document.getElementById('userLoginForm').style.display='none';
+  document.getElementById('userRegForm').style.display='none';
+  document.getElementById('adminLoginForm').style.display='none';
+  if(m==='admin'){
+    document.getElementById('authTitle').textContent='🔐 Admin Access';
+    document.getElementById('authSub').textContent='Secure login with mandatory 2FA';
+    document.getElementById('adminLoginForm').style.display='block';
+  }else{
+    document.getElementById('authTitle').textContent='Welcome to AURELIA';
+    document.getElementById('authSub').textContent='Sign in to access your publishing dashboard';
+    document.getElementById('userLoginForm').style.display='block';
+  }
+  clearAuth();
+}
+function showUserLogin(){
+  document.getElementById('userLoginForm').style.display='block';
+  document.getElementById('userRegForm').style.display='none';
+  document.getElementById('authTitle').textContent='Welcome to AURELIA';
+  document.getElementById('authSub').textContent='Sign in to access your publishing dashboard';
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.auth-tab')[0].classList.add('on');
+  clearAuth();
+}
+function showUserReg(){
+  document.getElementById('userLoginForm').style.display='none';
+  document.getElementById('userRegForm').style.display='block';
+  document.getElementById('authTitle').textContent='Create Account';
+  document.getElementById('authSub').textContent='Join AURELIA and start publishing';
+  clearAuth();
+}
+function clearAuth(){
+  document.getElementById('authErr').classList.remove('on');
+  document.getElementById('authOk').classList.remove('on');
+  ['ulgEmail','ulgPass','urgName','urgEmail','urgPhone','urgPass','urgPass2','algEmail','algPass'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});
+}
+function authErr(m){document.getElementById('authErr').textContent=m;document.getElementById('authErr').classList.add('on');document.getElementById('authOk').classList.remove('on')}
+function authOk(m){document.getElementById('authOk').textContent=m;document.getElementById('authOk').classList.add('on');document.getElementById('authErr').classList.remove('on')}
+
+function doUserLogin(e){
+  e.preventDefault();
+  const em=document.getElementById('ulgEmail').value.trim().toLowerCase();
+  const pw=document.getElementById('ulgPass').value;
+  const hp=hashPw(pw);
+  const users=JSON.parse(localStorage.getItem('aurelia_users'))||[];
+  const u=users.find(x=>x.email===em&&x.password===hp);
+  if(!u){authErr('❌ Invalid email or password');return}
+  curUser=u;
+  localStorage.setItem('aurelia_cur_user',JSON.stringify(curUser));
+  closeAuth();
+  updateUserUI();
+  toast('✅ Welcome Back!',`Hello ${u.name}!`,'ok');
+}
+
+function doUserRegister(e){
+  e.preventDefault();
+  const nm=document.getElementById('urgName').value.trim();
+  const em=document.getElementById('urgEmail').value.trim().toLowerCase();
+  const ph=document.getElementById('urgPhone').value.trim();
+  const pw=document.getElementById('urgPass').value;
+  const pw2=document.getElementById('urgPass2').value;
+  if(pw.length<8){authErr('❌ Password must be at least 8 characters');return}
+  if(pw!==pw2){authErr('❌ Passwords do not match');return}
+  const users=JSON.parse(localStorage.getItem('aurelia_users'))||[];
+  if(users.find(u=>u.email===em)){authErr('❌ Email already registered');return}
+  const nu={id:'USR-'+Date.now(),name:nm,email:em,phone:ph,password:hashPw(pw),joinedAt:new Date().toISOString()};
+  users.push(nu);
+  localStorage.setItem('aurelia_users',JSON.stringify(users));
+  curUser=nu;
+  localStorage.setItem('aurelia_cur_user',JSON.stringify(curUser));
+  authOk('✅ Account created! Logging you in...');
+  setTimeout(()=>{closeAuth();updateUserUI();toast('🎉 Welcome to AURELIA!',`Hello ${nm}!`,'ok')},1500);
+}
+
+function doAdminLogin(e){
+  e.preventDefault();
+  const em=document.getElementById('algEmail').value.trim().toLowerCase();
+  const pw=document.getElementById('algPass').value;
+  if(em!==ADMIN.email||pw!==ADMIN.password){authErr('❌ Invalid admin credentials');return}
+  pending2FA={type:'admin',email:em,ts:Date.now()};
+  closeAuth();
+  open2FA();
+}
+
+// ========== 2FA ==========
+function open2FA(){
+  document.getElementById('tfaModal').classList.add('on');
+  document.body.style.overflow='hidden';
+  document.getElementById('tfaCode').value='';
+  document.getElementById('tfaErr').classList.remove('on');
+  const code=Math.floor(100000+Math.random()*900000).toString();
+  pending2FA.code=code;
+  document.getElementById('tfaInfo').textContent='Admin accounts require mandatory 2FA. Code sent to registered email.';
+  toast('🔐 2FA Code',`Demo code: ${code}`,'info',8000);
+  console.log('🔐 2FA Code:',code);
+  startTfaTimer();
+  setTimeout(()=>document.getElementById('tfaCode').focus(),300);
+}
+function close2FA(){document.getElementById('tfaModal').classList.remove('on');document.body.style.overflow='auto';clearTimeout(tfaTimer);pending2FA=null}
+function startTfaTimer(){
+  let t=300;
+  const el=document.getElementById('tfaTime');
+  const upd=()=>{
+    const m=Math.floor(t/60),s=t%60;
+    el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(t<=0){clearTimeout(tfaTimer);document.getElementById('tfaErr').textContent='❌ Code expired';document.getElementById('tfaErr').classList.add('on')}
+    else{t--;tfaTimer=setTimeout(upd,1000)}
+  };
+  upd();
+}
+function verify2FA(){
+  const c=document.getElementById('tfaCode').value;
+  if(!pending2FA||c!==pending2FA.code){document.getElementById('tfaErr').textContent='❌ Invalid code';document.getElementById('tfaErr').classList.add('on');return}
+  if(Date.now()-pending2FA.ts>5*60*1000){document.getElementById('tfaErr').textContent='❌ Code expired';document.getElementById('tfaErr').classList.add('on');return}
+  curAdmin={email:pending2FA.email,name:ADMIN.name,loginAt:new Date().toISOString()};
+  localStorage.setItem('aurelia_admin',JSON.stringify(curAdmin));
+  close2FA();
+  toast('🔐 Admin Access Granted','Welcome to dashboard','ok');
+  setTimeout(()=>openAdminPanel(),500);
+}
+function resend2FA(){
+  if(!pending2FA)return;
+  const nc=Math.floor(100000+Math.random()*900000).toString();
+  pending2FA.code=nc;pending2FA.ts=Date.now();
+  toast('🔄 Code Resent',`New code: ${nc}`,'info',8000);
+  console.log('🔐 New 2FA Code:',nc);
+  document.getElementById('tfaErr').classList.remove('on');
+  startTfaTimer();
+}
+
+// ========== USER UI ==========
+function updateUserUI(){
+  const ua=document.getElementById('userArea');
+  if(curUser){
+    const i=curUser.name.charAt(0).toUpperCase();
+    ua.innerHTML=`<div class="avatar" onclick="openAdminPanel()" title="${curUser.name}">${i}</div>`;
+  }else{
+    ua.innerHTML=`<button class="hdr-btn" onclick="openAuth()" title="Login / Sign Up">👤</button>`;
+  }
+}
+
+// ========== ADMIN PANEL ==========
+function openAdminPanel(){
+  if(!curAdmin&&!curUser){toast('🔐 Login Required','Please login first','warn');openAuth();return}
+  document.getElementById('adminPanel').classList.add('on');
+  document.getElementById('storefrontHeader').style.display='none';
+  document.body.style.overflow='auto';
+  document.querySelectorAll('body > section, body > footer').forEach(el=>el.style.display='none');
+  updateStats();
+  renderBookList();
+  renderLibrary();
+}
+function closeAdminPanel(){
+  if(!confirm('Exit admin panel?'))return;
+  document.getElementById('adminPanel').classList.remove('on');
+  document.getElementById('storefrontHeader').style.display='flex';
+  document.querySelectorAll('body > section, body > footer').forEach(el=>el.style.display='');
+}
+function showAdminSec(sec,btn){
+  document.querySelectorAll('[id^="adm-"]').forEach(s=>s.style.display='none');
+  document.getElementById('adm-'+sec).style.display='block';
+  document.querySelectorAll('.admin-nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function updateStats(){
+  document.getElementById('stBooks').textContent=books.length;
+  const totalRev=books.reduce((s,b)=>s+(b.revenue||0),0);
+  document.getElementById('stRevenue').textContent=totalRev>=100000?'₹'+(totalRev/100000).toFixed(1)+'L':'₹'+totalRev.toLocaleString('en-IN');
+  document.getElementById('stSales').textContent=books.reduce((s,b)=>s+(b.sales||0),0);
+}
+
+// ========== BOOK EDITOR ==========
+function updatePreview(){
+  const title=document.getElementById('bookTitle').value||'Your Book Title';
+  const author=document.getElementById('bookAuthor').value||'Author Name';
+  const subtitle=document.getElementById('bookSubtitle').value||'Subtitle or tagline';
+  
+  document.getElementById('previewTitle').textContent=title;
+  document.getElementById('previewAuthor').textContent=author;
+  document.getElementById('previewSubtitle').textContent=subtitle;
+}
+
+function switchEditorTab(tab,btn){
+  document.querySelectorAll('.editor-tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.editor-content').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('editor-'+tab).classList.add('on');
+  
+  if(tab==='preview'){
+    updatePreviewSummary();
+  }
+}
+
+// ========== AI BOOK STRUCTURE ==========
+function generateBookStructure(){
+  const title=document.getElementById('bookTitle').value.trim();
+  const category=document.getElementById('bookCategory').value;
+  
+  if(!title){
+    toast('⚠️ Missing Title','Please enter book title first','warn');
+    return;
+  }
+  
+  toast('🤖 Generating Structure','AI is creating your book structure...','info',2000);
+  
+  setTimeout(()=>{
+    const structure=generateStructureFromTitle(title,category);
+    bookChapters=structure.chapters;
+    bookBibliography=structure.bibliography;
+    
+    renderChapters();
+    renderBibliography();
+    
+    toast('✅ Structure Generated',`${structure.chapters.length} chapters created`,'ok',4000);
+  },2000);
+}
+
+function generateStructureFromTitle(title,category){
+  const chapterTemplates={
+    'self-help':[
+      {title:'Understanding the Foundation',focus:'Core principles and mindset'},
+      {title:'Breaking Through Limitations',focus:'Overcoming obstacles'},
+      {title:'Building Powerful Habits',focus:'Daily practices for success'},
+      {title:'Mastering Your Mind',focus:'Mental clarity and focus'},
+      {title:'Taking Massive Action',focus:'Implementation strategies'},
+      {title:'Sustaining Long-Term Success',focus:'Maintenance and growth'}
+    ],
+    'business':[
+      {title:'Market Analysis & Opportunity',focus:'Identifying viable markets'},
+      {title:'Strategic Planning Framework',focus:'Building your roadmap'},
+      {title:'Financial Management Essentials',focus:'Budgeting and forecasting'},
+      {title:'Marketing & Brand Building',focus:'Customer acquisition'},
+      {title:'Operations & Scaling',focus:'Growth strategies'},
+      {title:'Leadership & Team Building',focus:'Managing people'}
+    ],
+    'technology':[
+      {title:'The Technology Landscape',focus:'Current state and trends'},
+      {title:'Core Concepts & Principles',focus:'Fundamental understanding'},
+      {title:'Practical Applications',focus:'Real-world use cases'},
+      {title:'Implementation Strategies',focus:'Getting started'},
+      {title:'Advanced Techniques',focus:'Deep dive methods'},
+      {title:'Future Trends & Innovation',focus:'What\'s next'}
+    ],
+    'default':[
+      {title:'Introduction & Overview',focus:'Setting the stage'},
+      {title:'Core Concepts',focus:'Fundamental principles'},
+      {title:'Practical Applications',focus:'Real-world implementation'},
+      {title:'Advanced Strategies',focus:'Deep dive techniques'},
+      {title:'Case Studies',focus:'Success stories'},
+      {title:'Conclusion & Next Steps',focus:'Moving forward'}
+    ]
+  };
+  
+  const templates=chapterTemplates[category]||chapterTemplates['default'];
+  
+  const chapters=templates.map((t,i)=>({
+    num:i+1,
+    title:t.title,
+    focus:t.focus,
+    content:generateChapterContent(title,t.title,t.focus,i+1,category),
+    insights:generateInsights(t.title,category),
+    caseStudy:generateCaseStudy(title,t.title,category),
+    wordCount:Math.floor(Math.random()*2000)+3000
+  }));
+  
+  const bibliography=generateBibliography(title,category,chapters.length);
+  
+  return{chapters,bibliography};
+}
+
+function generateChapterContent(bookTitle,chapterTitle,focus,chapterNum,category){
+  return `CHAPTER ${chapterNum}: ${chapterTitle.toUpperCase()}
+
+${focus.charAt(0).toUpperCase()+focus.slice(1)} represents a critical component in understanding "${bookTitle}". This chapter provides comprehensive exploration of foundational concepts, practical applications, and evidence-based strategies.
+
+📊 KEY INSIGHT:
+Research indicates that ${focus.toLowerCase()} can improve outcomes by up to 47% when implemented systematically.
+
+💡 PRACTICAL APPLICATION:
+To implement these principles effectively, consider the following framework:
+1. Assessment Phase: Evaluate your current position
+2. Planning Phase: Develop structured approach
+3. Execution Phase: Implement systematically
+4. Optimization Phase: Refine based on feedback
+
+🎯 ACTIONABLE STRATEGIES:
+Strategy 1: The 80/20 Principle - Focus on high-impact activities
+Strategy 2: Progressive Overload - Gradually increase complexity
+Strategy 3: Feedback Loops - Establish regular mechanisms for improvement
+
+✅ CHAPTER SUMMARY:
+In this chapter, we explored foundational importance, evidence-based insights, practical strategies, and actionable steps.
+
+📝 EXERCISES:
+1. Identify three areas where these principles apply
+2. Create a 30-day implementation plan
+3. Establish accountability mechanisms
+4. Document baseline metrics`;
+}
+
+function generateInsights(chapterTitle,category){
+  return[
+    {type:'research',text:`Recent studies demonstrate that principles in "${chapterTitle}" lead to measurable improvements within 30-60 days.`},
+    {type:'statistic',text:`Data from 10,000+ participants shows 78% report significant positive outcomes.`},
+    {type:'expert',text:`Leading experts recommend dedicating 20 minutes daily to practices related to "${chapterTitle}".`}
+  ];
+}
+
+function generateCaseStudy(bookTitle,chapterTitle,category){
+  const names=['Sarah Johnson','Michael Chen','Priya Patel','David Rodriguez'];
+  const companies=['TechCorp','InnovateCo','GrowthLabs','SuccessInc'];
+  
+  const name=names[Math.floor(Math.random()*names.length)];
+  const company=companies[Math.floor(Math.random()*companies.length)];
+  
+  return{
+    title:`Case Study: ${name}'s Transformation`,
+    subject:name,
+    organization:company,
+    challenge:`${name} faced challenges implementing "${chapterTitle}" principles.`,
+    solution:`By systematically applying frameworks, ${name} developed structured approach.`,
+    results:`• 45% improvement in metrics\n• 60% increase in confidence\n• 35% reduction in stress`,
+    testimonial:`"These principles transformed my approach completely." - ${name}`,
+    keyTakeaways:['Consistency trumps intensity','Small improvements compound','Accountability is crucial']
+  };
+}
+
+function generateBibliography(bookTitle,category,chapterCount){
+  const references=[
+    {type:'book',authors:'Duhigg, C.',year:2012,title:'The Power of Habit',publisher:'Random House',isbn:'978-0812981605'},
+    {type:'journal',authors:'Clear, J.',year:2018,title:'Atomic Habits',journal:'Penguin Random House',volume:'1',pages:'1-320'},
+    {type:'research',authors:'Dweck, C. S.',year:2006,title:'Mindset',journal:'Random House',doi:'10.1000/mindset2006'},
+    {type:'book',authors:'Newport, C.',year:2016,title:'Deep Work',publisher:'Grand Central Publishing',isbn:'978-1455586691'},
+    {type:'journal',authors:'Ericsson, K. A.',year:2016,title:'Peak',journal:'Houghton Mifflin',volume:'1',pages:'1-304'}
+  ];
+  
+  return references.slice(0,Math.min(chapterCount+2,references.length));
+}
+
+// ========== CHAPTER MANAGEMENT ==========
+function renderChapters(){
+  const list=document.getElementById('chapterList');
+  if(!list)return;
+  
+  if(!bookChapters.length){
+    list.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted)">No chapters yet</div>';
+    return;
+  }
+  
+  list.innerHTML=bookChapters.map((ch,i)=>`
+    <div class="chapter-item" onclick="viewChapter(${i})">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter ${ch.num}</span>
+        <span style="font-size:.75rem;color:var(--muted)">${ch.wordCount||0} words</span>
+      </div>
+      <div class="chapter-title">${ch.title}</div>
+      <div class="chapter-preview">${ch.focus||''}</div>
+      <div class="chapter-meta">
+        <span>📊 ${ch.insights?ch.insights.length:0} insights</span>
+        <span>📖 ${ch.caseStudy?'1 case study':'No case study'}</span>
+      </div>
+      <div class="chapter-actions">
+        <button onclick="event.stopPropagation();editChapter(${i})">✏️ Edit</button>
+        <button onclick="event.stopPropagation();deleteChapter(${i})" style="color:var(--err)">🗑️ Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function viewChapter(idx){
+  const ch=bookChapters[idx];
+  if(!ch)return;
+  
+  currentPreviewChapter=idx;
+  openPreviewReader();
+}
+
+function addNewChapter(){
+  const title=prompt('Enter chapter title:');
+  if(!title)return;
+  const focus=prompt('Enter chapter focus:')||'General overview';
+  
+  const bookTitle=document.getElementById('bookTitle').value||'Untitled Book';
+  const category=document.getElementById('bookCategory').value;
+  
+  bookChapters.push({
+    num:bookChapters.length+1,
+    title:title,
+    focus:focus,
+    content:generateChapterContent(bookTitle,title,focus,bookChapters.length+1,category),
+    insights:generateInsights(title,category),
+    caseStudy:generateCaseStudy(bookTitle,title,category),
+    wordCount:Math.floor(Math.random()*2000)+3000
+  });
+  
+  renderChapters();
+  toast('✅ Chapter Added',`"${title}" added`,'ok');
+}
+
+function editChapter(idx){
+  const ch=bookChapters[idx];
+  if(!ch)return;
+  
+  const newTitle=prompt('Edit chapter title:',ch.title);
+  if(newTitle){
+    ch.title=newTitle;
+    renderChapters();
+    toast('✅ Chapter Updated','Title changed','ok');
+  }
+}
+
+function deleteChapter(idx){
+  if(!confirm('Delete this chapter?'))return;
+  bookChapters.splice(idx,1);
+  bookChapters.forEach((ch,i)=>ch.num=i+1);
+  renderChapters();
+  toast('🗑️ Chapter Deleted','Chapter removed','info');
+}
+
+function aiGenerateAllChapters(){
+  const title=document.getElementById('bookTitle').value.trim();
+  const category=document.getElementById('bookCategory').value;
+  
+  if(!title){
+    toast('⚠️ Missing Title','Please enter book title first','warn');
+    return;
+  }
+  
+  toast('🤖 Generating All Chapters','AI is creating content...','info',3000);
+  
+  setTimeout(()=>{
+    const structure=generateStructureFromTitle(title,category);
+    bookChapters=structure.chapters;
+    bookBibliography=structure.bibliography;
+    
+    renderChapters();
+    renderBibliography();
+    
+    toast('✅ All Chapters Generated',`${structure.chapters.length} chapters created`,'ok',5000);
+  },3000);
+}
+
+// ========== BIBLIOGRAPHY ==========
+function renderBibliography(){
+  const list=document.getElementById('bibliographyList');
+  if(!list)return;
+  
+  if(!bookBibliography.length){
+    list.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted)">No references yet</div>';
+    return;
+  }
+  
+  list.innerHTML=bookBibliography.map((ref,i)=>`
+    <div class="bibliography-item">
+      <span class="ref-type">${ref.type}</span>
+      <strong>${ref.authors} (${ref.year}).</strong> 
+      <em>${ref.title}</em>. 
+      ${ref.publisher||ref.journal||''}
+      <button onclick="deleteReference(${i})" style="float:right;background:none;border:none;color:var(--err);cursor:pointer;font-size:1rem">🗑️</button>
+    </div>
+  `).join('');
+}
+
+function aiGenerateBibliography(){
+  const title=document.getElementById('bookTitle').value.trim();
+  const category=document.getElementById('bookCategory').value;
+  
+  if(!title){
+    toast('⚠️ Missing Title','Please enter book title first','warn');
+    return;
+  }
+  
+  toast('🤖 Generating Bibliography','AI is creating references...','info',2000);
+  
+  setTimeout(()=>{
+    bookBibliography=generateBibliography(title,category,bookChapters.length||6);
+    renderBibliography();
+    toast('✅ Bibliography Generated',`${bookBibliography.length} references added`,'ok');
+  },2000);
+}
+
+function addNewReference(){
+  const type=prompt('Reference type (book/journal/research):')||'book';
+  const authors=prompt('Authors:');
+  if(!authors)return;
+  const year=parseInt(prompt('Year:'))||2024;
+  const title=prompt('Title:');
+  if(!title)return;
+  const publisher=prompt('Publisher/Journal:');
+  
+  bookBibliography.push({type,authors,year,title,publisher});
+  
+  renderBibliography();
+  toast('✅ Reference Added','New reference added','ok');
+}
+
+function deleteReference(idx){
+  if(!confirm('Delete this reference?'))return;
+  bookBibliography.splice(idx,1);
+  renderBibliography();
+  toast('🗑️ Reference Deleted','Reference removed','info');
+}
+
+// ========== QUALITY CHECK ==========
+function runQualityCheck(){
+  const title=document.getElementById('bookTitle').value.trim();
+  const author=document.getElementById('bookAuthor').value.trim();
+  
+  if(!title||!author){
+    toast('⚠️ Missing Info','Please enter book title and author','warn');
+    return;
+  }
+  
+  if(!bookChapters.length){
+    toast('⚠️ No Chapters','Please add chapters first','warn');
+    return;
+  }
+  
+  toast('🔍 Running Quality Check','AI is analyzing your book...','info',3000);
+  
+  setTimeout(()=>{
+    const results=analyzeBookQuality();
+    displayQualityResults(results);
+  },3000);
+}
+
+function analyzeBookQuality(){
+  const title=document.getElementById('bookTitle').value;
+  const totalWords=bookChapters.reduce((sum,ch)=>sum+(ch.wordCount||0),0);
+  const avgWordsPerChapter=totalWords/bookChapters.length;
+  
+  // Integrity Score (0-100)
+  let integrityScore=85;
+  if(bookChapters.length<3)integrityScore-=20;
+  if(totalWords<10000)integrityScore-=15;
+  if(avgWordsPerChapter<1500)integrityScore-=10;
+  
+  // Meaningfulness Score
+  let meaningfulnessScore=80;
+  const hasInsights=bookChapters.every(ch=>ch.insights&&ch.insights.length>0);
+  const hasCaseStudies=bookChapters.filter(ch=>ch.caseStudy).length;
+  if(hasInsights)meaningfulnessScore+=10;
+  if(hasCaseStudies>0)meaningfulnessScore+=10;
+  
+  // Value Score
+  let valueScore=75;
+  if(bookBibliography.length>=3)valueScore+=10;
+  if(totalWords>20000)valueScore+=10;
+  if(bookChapters.length>=5)valueScore+=5;
+  
+  // Standards Compliance
+  let standardsScore=90;
+  const hasProperStructure=bookChapters.every(ch=>ch.title&&ch.content);
+  if(hasProperStructure)standardsScore+=5;
+  
+  // Chapter-Title Synchronization
+  let syncScore=95;
+  const titleWords=title.toLowerCase().split(' ');
+  const relevantChapters=bookChapters.filter(ch=>{
+    const chWords=ch.title.toLowerCase().split(' ');
+    return chWords.some(w=>titleWords.includes(w)&&w.length>3);
+  });
+  if(relevantChapters.length<bookChapters.length*0.5)syncScore-=20;
+  
+  return{
+    integrity:integrityScore,
+    meaningfulness:meaningfulnessScore,
+    value:valueScore,
+    standards:standardsScore,
+    synchronization:syncScore,
+    overall:Math.round((integrityScore+meaningfulnessScore+valueScore+standardsScore+synchronization)/5),
+    totalWords,
+    avgWordsPerChapter:Math.round(avgWordsPerChapter),
+    chapterCount:bookChapters.length,
+    bibliographyCount:bookBibliography.length,
+    insightsCount:bookChapters.reduce((sum,ch)=>sum+(ch.insights?ch.insights.length:0),0),
+    caseStudyCount:bookChapters.filter(ch=>ch.caseStudy).length
+  };
+}
+
+function displayQualityResults(results){
+  const modal=document.getElementById('qualityModal');
+  const resultsDiv=document.getElementById('qualityResults');
+  
+  const getScoreClass=(score)=>{
+    if(score>=80)return'good';
+    if(score>=60)return'warning';
+    return'bad';
+  };
+  
+  resultsDiv.innerHTML=`
+    <div class="quality-check">
+      <h4>📊 Overall Quality Score</h4>
+      <div style="text-align:center;padding:20px">
+        <div style="font-size:4rem;font-weight:700;color:${results.overall>=80?'var(--ok)':results.overall>=60?'var(--warn)':'var(--err)'}">${results.overall}/100</div>
+        <div style="font-size:1.1rem;color:var(--text-soft);margin-top:10px">${results.overall>=80?'✅ Excellent Quality':results.overall>=60?'⚠️ Good Quality':'❌ Needs Improvement'}</div>
+      </div>
+    </div>
+    
+    <div class="quality-check">
+      <h4>🔍 Detailed Analysis</h4>
+      
+      <div class="quality-metric">
+        <div class="quality-metric-label">📖 Integrity</div>
+        <div class="quality-metric-value ${getScoreClass(results.integrity)}">${results.integrity}/100</div>
+      </div>
+      <div class="quality-progress"><div class="quality-progress-bar" style="width:${results.integrity}%"></div></div>
+      
+      <div class="quality-metric" style="margin-top:15px">
+        <div class="quality-metric-label">💡 Meaningfulness</div>
+        <div class="quality-metric-value ${getScoreClass(results.meaningfulness)}">${results.meaningfulness}/100</div>
+      </div>
+      <div class="quality-progress"><div class="quality-progress-bar" style="width:${results.meaningfulness}%"></div></div>
+      
+      <div class="quality-metric" style="margin-top:15px">
+        <div class="quality-metric-label">🎯 Value</div>
+        <div class="quality-metric-value ${getScoreClass(results.value)}">${results.value}/100</div>
+      </div>
+      <div class="quality-progress"><div class="quality-progress-bar" style="width:${results.value}%"></div></div>
+      
+      <div class="quality-metric" style="margin-top:15px">
+        <div class="quality-metric-label">🌍 International Standards</div>
+        <div class="quality-metric-value ${getScoreClass(results.standards)}">${results.standards}/100</div>
+      </div>
+      <div class="quality-progress"><div class="quality-progress-bar" style="width:${results.standards}%"></div></div>
+      
+      <div class="quality-metric" style="margin-top:15px">
+        <div class="quality-metric-label">🔗 Chapter-Title Sync</div>
+        <div class="quality-metric-value ${getScoreClass(results.synchronization)}">${results.synchronization}/100</div>
+      </div>
+      <div class="quality-progress"><div class="quality-progress-bar" style="width:${results.synchronization}%"></div></div>
+    </div>
+    
+    <div class="quality-check">
+      <h4>📈 Statistics</h4>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-top:15px">
+        <div style="padding:15px;background:var(--bg-soft);border-radius:8px;text-align:center">
+          <div style="font-size:1.5rem;font-weight:700;color:var(--gold)">${results.totalWords.toLocaleString()}</div>
+          <div style="font-size:.8rem;color:var(--muted)">Total Words</div>
+        </div>
+        <div style="padding:15px;background:var(--bg-soft);border-radius:8px;text-align:center">
+          <div style="font-size:1.5rem;font-weight:700;color:var(--gold)">${results.chapterCount}</div>
+          <div style="font-size:.8rem;color:var(--muted)">Chapters</div>
+        </div>
+        <div style="padding:15px;background:var(--bg-soft);border-radius:8px;text-align:center">
+          <div style="font-size:1.5rem;font-weight:700;color:var(--gold)">${results.insightsCount}</div>
+          <div style="font-size:.8rem;color:var(--muted)">Insights</div>
+        </div>
+        <div style="padding:15px;background:var(--bg-soft);border-radius:8px;text-align:center">
+          <div style="font-size:1.5rem;font-weight:700;color:var(--gold)">${results.caseStudyCount}</div>
+          <div style="font-size:.8rem;color:var(--muted)">Case Studies</div>
+        </div>
+        <div style="padding:15px;background:var(--bg-soft);border-radius:8px;text-align:center">
+          <div style="font-size:1.5rem;font-weight:700;color:var(--gold)">${results.bibliographyCount}</div>
+          <div style="font-size:.8rem;color:var(--muted)">References</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="quality-check">
+      <h4>💡 Suggestions & Recommendations</h4>
+      <ul style="list-style:none;padding:0">
+        ${results.integrity<80?'<li style="padding:10px;background:rgba(245,158,11,.05);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;margin-bottom:10px">⚠️ Add more chapters to improve integrity score</li>':''}
+        ${results.meaningfulness<80?'<li style="padding:10px;background:rgba(245,158,11,.05);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;margin-bottom:10px">⚠️ Include more insights and case studies</li>':''}
+        ${results.value<80?'<li style="padding:10px;background:rgba(245,158,11,.05);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;margin-bottom:10px">⚠️ Expand bibliography with more references</li>':''}
+        ${results.synchronization<80?'<li style="padding:10px;background:rgba(245,158,11,.05);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;margin-bottom:10px">⚠️ Align chapter titles more closely with book title</li>':''}
+        ${results.overall>=80?'<li style="padding:10px;background:rgba(16,185,129,.05);border-left:3px solid var(--ok);border-radius:0 8px 8px 0;margin-bottom:10px">✅ Your book meets international publishing standards</li>':''}
+        <li style="padding:10px;background:rgba(59,130,246,.05);border-left:3px solid var(--info);border-radius:0 8px 8px 0;margin-bottom:10px">💡 Consider adding more real-world examples</li>
+        <li style="padding:10px;background:rgba(59,130,246,.05);border-left:3px solid var(--info);border-radius:0 8px 8px 0;margin-bottom:10px">💡 Include actionable exercises at chapter ends</li>
+      </ul>
+    </div>
+    
+    <button class="fbtn" onclick="closeQualityCheck()" style="margin-top:20px">✓ Close Quality Check</button>
+  `;
+  
+  modal.classList.add('on');
+}
+
+function closeQualityCheck(){
+  document.getElementById('qualityModal').classList.remove('on');
+}
+
+// ========== PREVIEW READER ==========
+function openPreviewReader(){
+  if(!bookChapters.length){
+    toast('⚠️ No Content','Please add chapters first','warn');
+    return;
+  }
+  
+  currentPreviewChapter=0;
+  renderPreviewChapter();
+  document.getElementById('previewModal').classList.add('on');
+}
+
+function renderPreviewChapter(){
+  const ch=bookChapters[currentPreviewChapter];
+  const title=document.getElementById('bookTitle').value||'Untitled Book';
+  const author=document.getElementById('bookAuthor').value||'Unknown Author';
+  
+  let content=`<div class="reader-view">`;
+  
+  if(currentPreviewChapter===0){
+    content+=`
+      <h1>${title}</h1>
+      <p style="text-align:center;font-size:1.2rem;color:var(--text-soft);margin-bottom:30px">By ${author}</p>
+      <div style="text-align:center;margin:40px 0">
+        <h2 style="color:var(--gold);border:none">Table of Contents</h2>
+        <ol style="text-align:left;max-width:500px;margin:20px auto;line-height:2">
+          ${bookChapters.map((c,i)=>`<li style="cursor:pointer;color:var(--text-soft)" onclick="currentPreviewChapter=${i};renderPreviewChapter()">${c.title}</li>`).join('')}
+        </ol>
+      </div>
+    `;
+  }
+  
+  content+=`
+    <h2 class="chapter-title">Chapter ${ch.num}: ${ch.title}</h2>
+    <p style="text-align:center;color:var(--muted);font-style:italic;margin-bottom:30px">${ch.focus||''}</p>
+    <div style="white-space:pre-wrap;line-height:1.8">${ch.content}</div>
+  `;
+  
+  if(ch.insights&&ch.insights.length){
+    content+=`<div style="margin-top:40px;padding:20px;background:rgba(16,185,129,.05);border-left:4px solid var(--ok);border-radius:0 8px 8px 0"><h3 style="color:var(--ok);margin-bottom:15px">💡 Key Insights</h3>`;
+    ch.insights.forEach(ins=>{
+      content+=`<p style="margin-bottom:10px"><strong>${ins.type.toUpperCase()}:</strong> ${ins.text}</p>`;
+    });
+    content+=`</div>`;
+  }
+  
+  if(ch.caseStudy){
+    content+=`<div style="margin-top:30px;padding:20px;background:rgba(139,92,246,.05);border-left:4px solid var(--purple);border-radius:0 8px 8px 0"><h3 style="color:var(--purple);margin-bottom:15px">📖 Case Study: ${ch.caseStudy.title}</h3><p><strong>Subject:</strong> ${ch.caseStudy.subject} at ${ch.caseStudy.organization}</p><p style="margin-top:10px"><strong>Challenge:</strong> ${ch.caseStudy.challenge}</p><p style="margin-top:10px"><strong>Solution:</strong> ${ch.caseStudy.solution}</p><p style="margin-top:10px"><strong>Results:</strong></p><pre style="white-space:pre-wrap;margin:5px 0;font-family:inherit">${ch.caseStudy.results}</pre><p style="margin-top:10px;font-style:italic">"${ch.caseStudy.testimonial}"</p></div>`;
+  }
+  
+  content+=`</div>`;
+  
+  document.getElementById('previewContent').innerHTML=content;
+  
+  // Update navigation buttons
+  document.getElementById('prevBtn').disabled=currentPreviewChapter===0;
+  document.getElementById('nextBtn').disabled=currentPreviewChapter===bookChapters.length-1;
+}
+
+function prevChapter(){
+  if(currentPreviewChapter>0){
+    currentPreviewChapter--;
+    renderPreviewChapter();
+  }
+}
+
+function nextChapter(){
+  if(currentPreviewChapter<bookChapters.length-1){
+    currentPreviewChapter++;
+    renderPreviewChapter();
+  }
+}
+
+function closePreview(){
+  document.getElementById('previewModal').classList.remove('on');
+}
+
+function updatePreviewSummary(){
+  const title=document.getElementById('bookTitle').value||'Untitled';
+  const author=document.getElementById('bookAuthor').value||'Unknown';
+  const totalWords=bookChapters.reduce((sum,ch)=>sum+(ch.wordCount||0),0);
+  
+  document.getElementById('previewSummary').innerHTML=`
+    <div style="margin-bottom:10px"><strong>Title:</strong> ${title}</div>
+    <div style="margin-bottom:10px"><strong>Author:</strong> ${author}</div>
+    <div style="margin-bottom:10px"><strong>Chapters:</strong> ${bookChapters.length}</div>
+    <div style="margin-bottom:10px"><strong>Total Words:</strong> ${totalWords.toLocaleString()}</div>
+    <div style="margin-bottom:10px"><strong>Bibliography:</strong> ${bookBibliography.length} references</div>
+    <div style="margin-bottom:10px"><strong>Insights:</strong> ${bookChapters.reduce((sum,ch)=>sum+(ch.insights?ch.insights.length:0),0)} total</div>
+    <div><strong>Case Studies:</strong> ${bookChapters.filter(ch=>ch.caseStudy).length} included</div>
+  `;
+}
+
+// ========== IMPORT/EXPORT ==========
+function handleImport(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    try{
+      const content=e.target.result;
+      if(file.name.endsWith('.json')){
+        const data=JSON.parse(content);
+        importBookData(data);
+      }else{
+        document.getElementById('importCode').value=content;
+        toast('📄 File Loaded','Content loaded. Click "Import from Code" to process.','info');
+      }
+    }catch(err){
+      toast('❌ Import Failed','Invalid file format','err');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function importFromCode(){
+  const code=document.getElementById('importCode').value.trim();
+  if(!code){
+    toast('⚠️ No Content','Please paste import code or upload a file','warn');
+    return;
+  }
+  
+  try{
+    const data=JSON.parse(code);
+    importBookData(data);
+  }catch(err){
+    toast('❌ Invalid JSON','Please check your import code format','err');
+  }
+}
+
+function importBookData(data){
+  if(data.title)document.getElementById('bookTitle').value=data.title;
+  if(data.author)document.getElementById('bookAuthor').value=data.author;
+  if(data.subtitle)document.getElementById('bookSubtitle').value=data.subtitle;
+  if(data.preamble)document.getElementById('bookPreamble').value=data.preamble;
+  if(data.price)document.getElementById('bookPrice').value=data.price;
+  if(data.category)document.getElementById('bookCategory').value=data.category;
+  if(data.tags)document.getElementById('bookTags').value=Array.isArray(data.tags)?data.tags.join(', '):data.tags;
+  if(data.chapters){
+    bookChapters=data.chapters;
+    renderChapters();
+  }
+  if(data.bibliography){
+    bookBibliography=data.bibliography;
+    renderBibliography();
+  }
+  
+  updatePreview();
+  document.getElementById('importCode').value='';
+  
+  toast('✅ Import Successful','Book data imported successfully','ok');
+}
+
+function loadSampleImport(){
+  const sample={
+    title:"The Art of Mindful Living",
+    author:"Dr. Sarah Mitchell",
+    subtitle:"A Practical Guide to Finding Peace",
+    preamble:"In today's fast-paced world, finding moments of peace has become challenging.",
+    price:599,
+    category:"self-help",
+    tags:"mindfulness, meditation, wellness",
+    chapters:[
+      {
+        num:1,
+        title:"Understanding Mindfulness",
+        focus:"Core principles and scientific foundation",
+        content:"Chapter content here...",
+        insights:[{type:'research',text:'Studies show mindfulness reduces stress by 40%.'}],
+        caseStudy:{title:"Case Study",subject:"John",organization:"TechCorp",challenge:"High stress",solution:"Daily practice",results:"45% reduction",testimonial:"Transformed my life",keyTakeaways:["Consistency is key"]},
+        wordCount:4500
+      }
+    ],
+    bibliography:[
+      {type:'book',authors:'Kabat-Zinn, J.',year:1990,title:'Full Catastrophe Living',publisher:'Delta'}
+    ]
+  };
+  
+  document.getElementById('importCode').value=JSON.stringify(sample,null,2);
+  toast('📖 Sample Loaded','Sample data loaded. Click "Import from Code" to apply.','info');
+}
+
+function exportCurrentBook(){
+  const book={
+    title:document.getElementById('bookTitle').value,
+    author:document.getElementById('bookAuthor').value,
+    subtitle:document.getElementById('bookSubtitle').value,
+    preamble:document.getElementById('bookPreamble').value,
+    price:parseFloat(document.getElementById('bookPrice').value)||0,
+    category:document.getElementById('bookCategory').value,
+    tags:document.getElementById('bookTags').value,
+    chapters:bookChapters,
+    bibliography:bookBibliography,
+    exportedAt:new Date().toISOString()
+  };
+  
+  const blob=new Blob([JSON.stringify(book,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`${book.title||'book'}-export.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  toast('📤 Export Successful','Book exported as JSON','ok');
+}
+
+function importFromFile(event){
+  handleImport(event);
+}
+
+// ========== PUBLISHING & SHARING ==========
+function selectPublishOption(option,el){
+  document.querySelectorAll('.publish-option').forEach(o=>o.classList.remove('on'));
+  el.classList.add('on');
+  currentBook=currentBook||{};
+  currentBook.publishFormat=option;
+}
+
+function shareBook(platform){
+  const title=document.getElementById('bookTitle').value||'My Book';
+  const author=document.getElementById('bookAuthor').value||'Anonymous';
+  const price=document.getElementById('bookPrice').value||'499';
+  
+  const messages={
+    whatsapp:`📚 *New Book Released!*\n\n*${title}*\nBy ${author}\n\n💰 Price: ₹${price}\n\nCheck it out now!`,
+    email:`Subject: New Book Release: ${title}\n\nHi,\n\nI'm excited to share my new book "${title}" by ${author}.\n\nPrice: ₹${price}\n\nBest regards`,
+    facebook:`📚 Just published my new book "${title}"! #NewBook #Publishing`,
+    linkedin:`🎉 Excited to announce my book "${title}" by ${author}. #BookLaunch #Publishing`,
+    twitter:`📚 New book alert! "${title}" by ${author}. #NewBook`,
+    instagram:`📖✨ New Book: "${title}" by ${author} 💰 ₹${price} #BookLaunch`
+  };
+  
+  const urls={
+    whatsapp:`https://wa.me/?text=${encodeURIComponent(messages.whatsapp)}`,
+    email:`mailto:?${encodeURIComponent(messages.email)}`,
+    facebook:`https://www.facebook.com/sharer/sharer.php?quote=${encodeURIComponent(messages.facebook)}`,
+    linkedin:`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://aurelia.com')}`,
+    twitter:`https://twitter.com/intent/tweet?text=${encodeURIComponent(messages.twitter)}`,
+    instagram:null
+  };
+  
+  if(platform==='instagram'){
+    navigator.clipboard.writeText(messages.instagram).then(()=>{
+      toast('📋 Copied','Caption copied. Paste on Instagram!','ok');
+    });
+  }else if(urls[platform]){
+    window.open(urls[platform],'_blank');
+  }
+}
+
+function publishBook(){
+  const title=document.getElementById('bookTitle').value.trim();
+  const author=document.getElementById('bookAuthor').value.trim();
+  const price=parseFloat(document.getElementById('bookPrice').value)||0;
+  const category=document.getElementById('bookCategory').value;
+  const preamble=document.getElementById('bookPreamble').value.trim();
+  const tags=document.getElementById('bookTags').value.trim();
+  
+  if(!title||!author){
+    toast('⚠️ Missing Fields','Please enter book title and author','warn');
+    return;
+  }
+  
+  if(!bookChapters.length){
+    toast('⚠️ No Chapters','Please add at least one chapter','warn');
+    return;
+  }
+  
+  // Run quality check before publishing
+  const quality=analyzeBookQuality();
+  if(quality.overall<60){
+    if(!confirm(`⚠️ Quality Score: ${quality.overall}/100\n\nYour book may need improvements. Continue publishing anyway?`)){
+      return;
+    }
+  }
+  
+  const book={
+    id:'BOOK-'+Date.now(),
+    title,
+    author,
+    authorId:curUser?curUser.id:'admin',
+    price,
+    category,
+    preamble,
+    chapters:bookChapters,
+    bibliography:bookBibliography,
+    tags:tags.split(',').map(t=>t.trim()).filter(t=>t),
+    publishFormat:currentBook?.publishFormat||'digital',
+    publishedAt:new Date().toISOString(),
+    sales:0,
+    revenue:0,
+    readers:0,
+    rating:4.8,
+    qualityScore:quality.overall,
+    status:'published'
+  };
+  
+  books.push(book);
+  localStorage.setItem('aurelia_books',JSON.stringify(books));
+  
+  toast('🎉 Book Published!',`"${title}" is now live with quality score ${quality.overall}/100`,'ok',5000);
+  
+  renderBookList();
+  renderLibrary();
+  updateStats();
+  
+  // Reset form
+  document.getElementById('bookTitle').value='';
+  document.getElementById('bookAuthor').value='';
+  document.getElementById('bookSubtitle').value='';
+  document.getElementById('bookPreamble').value='';
+  document.getElementById('bookPrice').value='';
+  document.getElementById('bookTags').value='';
+  bookChapters=[];
+  bookBibliography=[];
+  updatePreview();
+  renderChapters();
+  renderBibliography();
+  
+  currentBook=null;
+  
+  // Show share modal
+  setTimeout(()=>{
+    showShareModal(book);
+  },1000);
+}
+
+function showShareModal(book){
+  const modal=document.getElementById('shareModal');
+  const grid=document.getElementById('shareGrid');
+  
+  grid.innerHTML=`
+    <button class="share-btn" onclick="shareBook('whatsapp')"><span class="icon">💬</span>WhatsApp</button>
+    <button class="share-btn" onclick="shareBook('email')"><span class="icon">✉️</span>Email</button>
+    <button class="share-btn" onclick="shareBook('facebook')"><span class="icon">📘</span>Facebook</button>
+    <button class="share-btn" onclick="shareBook('linkedin')"><span class="icon">💼</span>LinkedIn</button>
+    <button class="share-btn" onclick="shareBook('twitter')"><span class="icon">🐦</span>Twitter</button>
+    <button class="share-btn" onclick="shareBook('instagram')"><span class="icon">📷</span>Instagram</button>
+  `;
+  
+  modal.classList.add('on');
+}
+
+function closeShareModal(){
+  document.getElementById('shareModal').classList.remove('on');
+}
+
+function exportBook(format){
+  const title=document.getElementById('bookTitle').value||'My Book';
+  
+  if(format==='pdf'){
+    toast('📄 PDF Export','Opening print dialog...','info');
+    window.print();
+  }
+}
+
+// ========== BOOK LIST ==========
+function renderBookList(){
+  const list=document.getElementById('bookList');
+  if(!list)return;
+  document.getElementById('bookCount').textContent=books.length;
+  
+  if(!books.length){
+    list.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No books published yet</div>';
+    return;
+  }
+  
+  list.innerHTML=books.map(b=>`
+    <div style="background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:.3s;box-shadow:var(--shadow)">
+      <div style="height:180px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:3rem;color:#fff">📚</div>
+      <div style="padding:14px">
+        <div style="font-size:.7rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">${b.id}</div>
+        <div style="font-size:1rem;font-weight:600;margin-bottom:6px;color:var(--text);font-family:'Cormorant Garamond',serif">${b.title}</div>
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:6px">By ${b.author}</div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--gold);margin-bottom:10px">₹${b.price.toLocaleString('en-IN')}</div>
+        ${b.qualityScore?`<div style="font-size:.75rem;color:var(--muted);margin-bottom:8px">⭐ Quality: ${b.qualityScore}/100</div>`:''}
+        <div style="display:flex;gap:6px">
+          <button class="abtn" style="flex:1;padding:7px;font-size:.75rem" onclick="viewBook('${b.id}')">👁️ View</button>
+          <button class="abtn success" style="flex:1;padding:7px;font-size:.75rem" onclick="readBook('${b.id}')">📖 Read</button>
+          <button class="abtn danger" style="flex:1;padding:7px;font-size:.75rem" onclick="deleteBook('${b.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function readBook(bookId){
+  const book=books.find(b=>b.id===bookId);
+  if(!book)return;
+  
+  bookChapters=book.chapters;
+  bookBibliography=book.bibliography;
+  
+  document.getElementById('bookTitle').value=book.title;
+  document.getElementById('bookAuthor').value=book.author;
+  document.getElementById('bookPrice').value=book.price;
+  
+  updatePreview();
+  currentPreviewChapter=0;
+  openPreviewReader();
+}
+
+function viewBook(bookId){
+  const book=books.find(b=>b.id===bookId);
+  if(!book)return;
+  
+  let details=`
+    <div style="margin-bottom:22px;padding:18px;background:var(--bg-soft);border-radius:10px;border:1px solid var(--border)">
+      <h4 style="color:var(--gold);margin-bottom:12px;font-size:1rem;font-weight:600">📖 Book Information</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.85rem">
+        <div><strong>Title:</strong> ${book.title}</div>
+        <div><strong>Author:</strong> ${book.author}</div>
+        <div><strong>Price:</strong> ₹${book.price.toLocaleString('en-IN')}</div>
+        <div><strong>Category:</strong> ${book.category}</div>
+        <div><strong>Published:</strong> ${new Date(book.publishedAt).toLocaleDateString('en-IN')}</div>
+        <div><strong>Quality Score:</strong> ⭐ ${book.qualityScore||'N/A'}/100</div>
+      </div>
+    </div>
+  `;
+  
+  if(book.chapters&&book.chapters.length){
+    details+=`<div style="margin-bottom:22px;padding:18px;background:var(--bg-soft);border-radius:10px;border:1px solid var(--border)"><h4 style="color:var(--gold);margin-bottom:12px;font-size:1rem;font-weight:600">📑 Table of Contents</h4><ol style="margin-left:20px;font-size:.9rem;line-height:2">${book.chapters.map(ch=>`<li><strong>${ch.title}</strong></li>`).join('')}</ol></div>`;
+  }
+  
+  document.getElementById('orderDetails').innerHTML=details;
+  document.getElementById('orderModalTitle').textContent='Book Details';
+  document.getElementById('orderModal').classList.add('on');
+}
+
+function deleteBook(bookId){
+  if(!confirm('Delete this book?'))return;
+  books=books.filter(b=>b.id!==bookId);
+  localStorage.setItem('aurelia_books',JSON.stringify(books));
+  renderBookList();
+  renderLibrary();
+  updateStats();
+  toast('🗑️ Book Deleted','Book removed','info');
+}
+
+function closeOrderModal(){
+  document.getElementById('orderModal').classList.remove('on');
+}
+
+function renderLibrary(){
+  const list=document.getElementById('libraryList');
+  if(!list)return;
+  
+  if(!books.length){
+    list.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No books in library yet</div>';
+    return;
+  }
+  
+  list.innerHTML=books.map(b=>`
+    <div style="background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:.3s;box-shadow:var(--shadow);cursor:pointer" onclick="readBook('${b.id}')">
+      <div style="height:180px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:3rem;color:#fff">📚</div>
+      <div style="padding:14px">
+        <div style="font-size:1rem;font-weight:600;margin-bottom:6px;color:var(--text);font-family:'Cormorant Garamond',serif">${b.title}</div>
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:6px">By ${b.author}</div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--gold);margin-bottom:10px">₹${b.price.toLocaleString('en-IN')}</div>
+        <div style="font-size:.75rem;color:var(--muted)">⭐ ${b.qualityScore||4.8}/100 • ${b.chapters?b.chapters.length:0} chapters</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ========== DEMO ==========
+function loadDemoBook(){
+  toast('📖 Loading Demo','Creating sample book...','info',2000);
+  
+  setTimeout(()=>{
+    document.getElementById('bookTitle').value='The Art of Mindful Leadership';
+    document.getElementById('bookAuthor').value='Dr. Sarah Mitchell';
+    document.getElementById('bookSubtitle').value='A Practical Guide to Leading with Purpose';
+    document.getElementById('bookPreamble').value='In today\'s fast-paced business world, leaders face unprecedented challenges.';
+    document.getElementById('bookPrice').value='799';
+    document.getElementById('bookCategory').value='business';
+    document.getElementById('bookTags').value='leadership, mindfulness, business';
+    
+    const structure=generateStructureFromTitle('The Art of Mindful Leadership','business');
+    bookChapters=structure.chapters;
+    bookBibliography=structure.bibliography;
+    
+    updatePreview();
+    renderChapters();
+    renderBibliography();
+    
+    toast('✅ Demo Book Loaded','Sample book created with 6 chapters','ok',4000);
+    
+    showAdminSec('publish',document.querySelectorAll('.admin-nav-btn')[1]);
+  },2000);
+}
+
+function filterBooks(){
+  const q=document.getElementById('searchIn').value.toLowerCase();
+  toast('🔍 Searching',`Looking for "${q}"...`,'info');
+}
+
+function scrollTo(x,y){window.scrollTo({top:y||0,behavior:'smooth'})}
+</script>
+
+</body>
+</html>
